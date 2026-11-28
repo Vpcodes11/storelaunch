@@ -14,7 +14,7 @@ export function sanitizeEthicalClaims(text: string): boolean {
 }
 
 async function callRawLLM(systemPrompt: string, userPrompt: string): Promise<string> {
-  const provider = process.env.LLM_PROVIDER || 'openai';
+  const provider = process.env.LLM_PROVIDER || (process.env.ANTHROPIC_API_KEY ? 'anthropic' : 'openai');
 
   if (provider === 'anthropic') {
     const res = await fetch('https://api.anthropic.com/v1/messages', {
@@ -25,16 +25,16 @@ async function callRawLLM(systemPrompt: string, userPrompt: string): Promise<str
         'anthropic-version': '2023-06-01',
       },
       body: JSON.stringify({
-        model: 'claude-3-5-sonnet-20241022',
+        model: process.env.ANTHROPIC_MODEL || 'claude-opus-5-5',
         max_tokens: 4096,
-        temperature: 0.3,
         system: systemPrompt,
         messages: [{ role: 'user', content: userPrompt }],
       }),
     });
     if (!res.ok) throw new Error(`Anthropic API error: ${res.status}`);
     const data = await res.json();
-    return data.content?.[0]?.text || '';
+    if (data.stop_reason === 'refusal') throw new Error('Model declined the request');
+    return (data.content || []).map((c: any) => (c.type === 'text' ? c.text : '')).join('');
   }
 
   const res = await fetch('https://api.openai.com/v1/chat/completions', {
@@ -44,8 +44,7 @@ async function callRawLLM(systemPrompt: string, userPrompt: string): Promise<str
       Authorization: `Bearer ${process.env.OPENAI_API_KEY!}`,
     },
     body: JSON.stringify({
-      model: 'gpt-4o-mini',
-      temperature: 0.3,
+      model: process.env.OPENAI_MODEL || 'gpt-4.1-mini',
       response_format: { type: 'json_object' },
       messages: [
         { role: 'system', content: systemPrompt },
