@@ -53,3 +53,26 @@ const validHmac = crypto
 assert.equal(verifyShopifyWebhookHmac(body, validHmac), true);
 assert.equal(verifyShopifyWebhookHmac(body, 'short_invalid_sig'), false);
 console.log('Test 4 Passed: Webhook HMAC verifier validates authentic payloads and safely rejects malformed headers.');
+
+// Channel matching: category + country + tier, transparent reason.
+import('../src/lib/matching').then(({ scoreChannel, utmLink }) => {
+  const ch = { id: '1', name: 'X', slug: 'x', url: 'https://x', tier: 1, categories: ['fashion'], countries: ['IN'], is_free: true };
+  const good = scoreChannel(ch, 'fashion', 'IN');
+  assert.equal(good.score, 100);
+  assert.match(good.reason, /fashion/);
+  assert.ok(scoreChannel(ch, 'pets', 'US').score < 50);
+  assert.equal(new URL(utmLink('https://shop.example/', 'reddit-edc')).searchParams.get('utm_source'), 'reddit-edc');
+  console.log('Test 5 Passed: channel matching and UTM links.');
+});
+
+import('../src/lib/payments/webhook-signature').then(({ verifyWebhook }) => {
+  const secret = 'whsec_' + Buffer.from('dodo-test-secret').toString('base64');
+  const raw = '{"type":"payment.succeeded"}';
+  const id = 'evt_1';
+  const ts = String(Math.floor(Date.now() / 1000));
+  const sig = crypto.createHmac('sha256', Buffer.from('dodo-test-secret')).update(`${id}.${ts}.${raw}`).digest('base64');
+  const h = (s: string) => new Headers({ 'webhook-id': id, 'webhook-timestamp': ts, 'webhook-signature': s });
+  assert.equal(verifyWebhook(raw, h(`v1,${sig}`), secret), true);
+  assert.equal(verifyWebhook(raw, h('v1,AAAA'), secret), false);
+  console.log('Test 6 Passed: Dodo webhook signatures verified.');
+});

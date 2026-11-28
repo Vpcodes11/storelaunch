@@ -248,11 +248,11 @@ export default function HomePage() {
                 <span className="text-[11px] font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
                   <TrendingUp className="w-3.5 h-3.5" /> 30-Day Channel Attribution
                 </span>
-                <span className="text-xs bg-white/10 px-2 py-0.5 rounded-full text-stone-300">Live</span>
+                <span className="text-xs bg-white/10 px-2 py-0.5 rounded-full text-stone-300">Example</span>
               </div>
 
               <div className="text-3xl font-extrabold tracking-tight">+$3,490.00</div>
-              <p className="text-xs text-stone-400 mt-1">Generated across zero-ad-spend launch channels</p>
+              <p className="text-xs text-stone-400 mt-1">Illustration of the Growth attribution view (sample numbers)</p>
 
               <div className="mt-5 space-y-2.5 text-xs">
                 <div className="flex justify-between items-center py-1.5 border-b border-stone-800">
@@ -433,7 +433,7 @@ export default function HomePage() {
             The 7-Point <span className="font-serif italic font-normal text-pinred-500">Pre-Flight</span> Audit
           </h2>
           <p className="mt-4 text-stone-600 text-sm sm:text-base">
-            Google Merchant Center, Pinterest, and Meta Shop suspend 38% of new merchant feeds within 48 hours. StoreLaunch stops rejections before they happen.
+            Shopping feeds and marketplaces reject stores with missing policies, thin product pages and broken images. StoreLaunch finds those problems before you submit.
           </p>
         </div>
 
@@ -765,7 +765,7 @@ export default function HomePage() {
                 <li className="flex items-center gap-2">✓ Human Review &amp; Storefront Fixes</li>
                 <li className="flex items-center gap-2">✓ Direct Submission to Top 15 Feeds</li>
                 <li className="flex items-center gap-2">✓ Pinterest &amp; Google Merchant Setup</li>
-                <li className="flex items-center gap-2">✓ Dedicated Launch Specialist Support</li>
+                <li className="flex items-center gap-2">✓ Email support from a launch specialist</li>
               </ul>
             </div>
 
@@ -793,7 +793,7 @@ export default function HomePage() {
                 <li className="flex items-center gap-2">✓ Automatic Weekly Re-Scans</li>
                 <li className="flex items-center gap-2">✓ Live Order UTM Attribution Dashboard</li>
                 <li className="flex items-center gap-2">✓ Fresh Quarterly Communities Added</li>
-                <li className="flex items-center gap-2">✓ Priority Email &amp; Chat Support</li>
+                <li className="flex items-center gap-2">✓ Priority email support</li>
               </ul>
             </div>
 
@@ -870,6 +870,9 @@ export default function HomePage() {
             <a href="#audit" className="hover:text-pinred-500 transition-colors">Audit Criteria</a>
             <a href="#channels" className="hover:text-pinred-500 transition-colors">Distribution Channels</a>
             <a href="#pricing" className="hover:text-pinred-500 transition-colors">Pricing</a>
+            <Link href="/terms" className="hover:text-pinred-500 transition-colors">Terms</Link>
+            <Link href="/privacy" className="hover:text-pinred-500 transition-colors">Privacy</Link>
+            <Link href="/refunds" className="hover:text-pinred-500 transition-colors">Refunds</Link>
           </div>
 
           <div>

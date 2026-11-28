@@ -1,6 +1,6 @@
 import { decryptToken } from '@/lib/crypto';
 
-const API_VERSION = process.env.SHOPIFY_API_VERSION || '2024-10';
+const API_VERSION = process.env.SHOPIFY_API_VERSION || '2026-04';
 
 export async function shopifyGraphQL<T>(
   shopDomain: string,
@@ -70,7 +70,7 @@ export async function syncStoreAndProducts(shopDomain: string, encryptedToken: s
   let hasFavicon = false;
   let hasOgImage = false;
   try {
-    const storefrontRes = await fetch(shopData.shop.primaryDomain.url, { next: { revalidate: 0 } });
+    const storefrontRes = await fetch(shopData.shop.primaryDomain.url, { cache: 'no-store', signal: AbortSignal.timeout(10_000) });
     const html = await storefrontRes.text();
     hasFavicon = /<link[^>]+rel=["'](?:shortcut )?icon["']/i.test(html);
     hasOgImage = /<meta[^>]+property=["']og:image["'][^>]+content=["']http/i.test(html);
@@ -144,6 +144,7 @@ export async function syncStoreAndProducts(shopDomain: string, encryptedToken: s
   return {
     shopInfo: {
       shop_name: shopData.shop.name,
+      primary_domain: shopData.shop.primaryDomain?.url as string | undefined,
       shop_email: shopData.shop.email,
       currency: shopData.shop.currencyCode,
       has_refund_policy: hasRefundPolicy,

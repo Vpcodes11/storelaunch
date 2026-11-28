@@ -14,7 +14,12 @@ export async function POST(req: NextRequest) {
     }
 
     const supabase = createAdminClient();
-    const payload = rawBody ? JSON.parse(rawBody) : {};
+    let payload: any = {};
+    try {
+      payload = rawBody ? JSON.parse(rawBody) : {};
+    } catch {
+      return NextResponse.json({ error: 'Bad JSON' }, { status: 400 });
+    }
 
     switch (topic) {
       case 'orders/create': {
@@ -24,7 +29,7 @@ export async function POST(req: NextRequest) {
           .from('stores')
           .select('id')
           .eq('shop_domain', shopDomain)
-          .single();
+          .maybeSingle();
 
         if (!store) break;
 
@@ -46,19 +51,14 @@ export async function POST(req: NextRequest) {
           if (matchSource) utmSource = decodeURIComponent(matchSource[1]);
         }
 
+        // Only exact slugs count (utm_source is set by our UTM links); never build a filter from raw input.
         let channelId: string | null = null;
-        if (utmSource) {
-          const { data: channel } = await supabase
-            .from('channels')
-            .select('id')
-            .or(`slug.eq.${utmSource.toLowerCase()},name.ilike.%${utmSource}%`)
-            .limit(1)
-            .single();
-
-          if (channel) {
-            channelId = channel.id;
-          }
+        const slug = (utmSource || '').toLowerCase();
+        if (/^[a-z0-9-]{2,60}$/.test(slug)) {
+          const { data: channel } = await supabase.from('channels').select('id').eq('slug', slug).maybeSingle();
+          channelId = channel?.id ?? null;
         }
+        if (!channelId && !utmSource) break; // not a launch-channel order: nothing to record
 
         await supabase.from('attributed_orders').upsert(
           {
@@ -93,28 +93,15 @@ export async function POST(req: NextRequest) {
         break;
       }
 
-      // Mandatory Shopify App Store GDPR webhooks
-      case 'customers/data_request': {
-        console.log(`[Shopify GDPR] Data request received for shop: ${shopDomain}`);
+      // Mandatory privacy webhooks. StoreLaunch stores no customer personal data (orders keep only
+      // number, total and UTM fields), so customer requests have nothing to return or erase.
+      case 'customers/data_request':
+      case 'customers/redact':
         break;
-      }
-
-      case 'customers/redact': {
-        console.log(`[Shopify GDPR] Customer redact request for shop: ${shopDomain}`);
-        break;
-      }
 
       case 'shop/redact': {
-        console.log(`[Shopify GDPR] Shop redact request for shop: ${shopDomain}`);
-        if (shopDomain) {
-          await supabase
-            .from('stores')
-            .update({
-              installed: false,
-              access_token_encrypted: null,
-            })
-            .eq('shop_domain', shopDomain);
-        }
+        // 48h after uninstall: delete everything for the shop (products, channels, tasks, orders cascade).
+        if (shopDomain) await supabase.from('stores').delete().eq('shop_domain', shopDomain);
         break;
       }
 

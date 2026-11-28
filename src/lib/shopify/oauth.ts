@@ -6,7 +6,7 @@ export function isValidShopDomain(shop: string): boolean {
 
 export function buildShopifyOAuthUrl(shop: string, state: string): string {
   const clientId = process.env.SHOPIFY_API_KEY!;
-  const scopes = process.env.SHOPIFY_SCOPES!;
+  const scopes = process.env.SHOPIFY_SCOPES || 'read_products,read_orders,read_legal_policies,read_online_store_pages';
   const redirectUri = `${process.env.NEXT_PUBLIC_APP_URL}/api/shopify/callback`;
 
   const params = new URLSearchParams({
@@ -21,7 +21,7 @@ export function buildShopifyOAuthUrl(shop: string, state: string): string {
 
 export function verifyShopifyQueryHmac(query: URLSearchParams): boolean {
   const hmac = query.get('hmac');
-  if (!hmac) return false;
+  if (!hmac || !process.env.SHOPIFY_API_SECRET) return false;
 
   const entries: string[] = [];
   query.forEach((value, key) => {
@@ -44,7 +44,7 @@ export function verifyShopifyQueryHmac(query: URLSearchParams): boolean {
 }
 
 export function verifyShopifyWebhookHmac(rawBody: string, hmacHeader: string | null): boolean {
-  if (!hmacHeader) return false;
+  if (!hmacHeader || !process.env.SHOPIFY_API_SECRET) return false;
   const generated = crypto
     .createHmac('sha256', process.env.SHOPIFY_API_SECRET!)
     .update(rawBody, 'utf8')

@@ -69,7 +69,7 @@ export default function DashboardLayout({
               className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-slate-800 hover:text-white transition-colors text-slate-400"
             >
               <Settings className="w-4 h-4" />
-              <span>Settings</span>
+              <span>Launch profile</span>
             </a>
           </nav>
         </div>
@@ -82,8 +82,8 @@ export default function DashboardLayout({
                 <Store className="w-4 h-4" />
               </div>
               <div className="truncate">
-                <div className="text-xs font-semibold text-white truncate">Connected Store</div>
-                <div className="text-[10px] text-slate-400">Sync Active</div>
+                <div className="text-xs font-semibold text-white truncate">StoreLaunch</div>
+                <div className="text-[10px] text-slate-400">Back to site</div>
               </div>
             </div>
             <Link href="/" title="Landing Page" className="text-slate-400 hover:text-white">
@@ -98,16 +98,9 @@ export default function DashboardLayout({
         <header className="h-16 bg-white border-b border-slate-200 px-6 sm:px-8 flex items-center justify-between">
           <h1 className="text-base font-bold text-slate-900">Merchant Launch Console</h1>
           <div className="flex items-center gap-3">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-              Live Sync
-            </span>
-            <Link
-              href="/"
-              className="text-xs font-medium text-slate-600 hover:text-slate-900 px-2 py-1 rounded border border-slate-200"
-            >
-              Back to Home
-            </Link>
+            <form action="/auth/signout" method="post">
+              <button className="text-xs font-medium text-slate-600 hover:text-slate-900 px-2 py-1 rounded border border-slate-200">Sign out</button>
+            </form>
           </div>
         </header>
 
